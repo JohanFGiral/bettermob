@@ -64,6 +64,18 @@ public final class BetterMobFabricMod implements ModInitializer {
             }
         });
 
+        skillEngine.registerMechanic("state", (ctx, target, params) -> {
+            String animation = params.getOrDefault("s", params.get("state"));
+            if (animation == null || target.entity() == null) return;
+            var service = platform.model("bettermodel");
+            var mob = mobManager.get(target.entity().uuid());
+            if (service.isEmpty() || mob == null) return;
+            String modelId = params.getOrDefault("mid",
+                    mob.definition().modelId != null ? mob.definition().modelId : mob.definition().id);
+            Object tracker = service.get().attach(target.entity(), modelId);
+            service.get().play(tracker, animation, Map.of());
+        });
+
         skillEngine.registerMechanic("damage", (ctx, target, params) -> {
             if (target.entity() instanceof eu.northsoft.bettermob.platform.PlatformLivingEntity living) {
                 double amount = eu.northsoft.bettermob.skill.Params.parseNumber(params.getOrDefault("amount", params.get("a")), 1.0);
